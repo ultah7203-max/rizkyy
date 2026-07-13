@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>For Your Eyes Only — A Secret Kept in the Dark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* TEMA BIRU MUDA */
+    --void: #04080d;
+    --deep: #0a111a;
+    --plum: #101d2a;
+    --violet: #1d354d;
+    --lilac: #8bc6eb;
+    --lilac-soft: #63a2c9;
+    --gold: #e9c583;
+    --ink: #e7f1f6;
+    --ink-dim: #98b1bf;
+    --line: rgba(139, 198, 235, 0.18);
+    --serif: 'Playfair Display', serif;
+    --sans: 'Poppins', sans-serif;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--void);
+    color:var(--ink);
+    font-family:var(--sans);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--violet);color:var(--ink);}
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-track{background:var(--void);}
+  ::-webkit-scrollbar-thumb{background:var(--violet);border-radius:10px;}
+
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+  button{font-family:inherit;cursor:pointer;}
+
+  .glow-bg{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(ellipse 600px 500px at 15% 10%, rgba(29, 53, 77, 0.35), transparent 60%),
+      radial-gradient(ellipse 700px 600px at 85% 30%, rgba(29, 53, 77, 0.28), transparent 60%),
+      radial-gradient(ellipse 800px 700px at 50% 90%, rgba(16, 29, 42, 0.4), transparent 60%);
+  }
+
+  /* ================= LOCK SCREEN ================= */
+  #lockscreen{
+    position:fixed;inset:0;z-index:1000;
+    background:var(--void);
+    display:flex;align-items:center;justify-content:center;
+    transition:opacity 1.4s ease, visibility 1.4s ease;
+  }
+  #lockscreen::before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse 500px 500px at 50% 40%, rgba(29, 53, 77, 0.4), transparent 70%);
+  }
+  #lockscreen.fade-out{opacity:0;visibility:hidden;pointer-events:none;}
+
+  .lock-panel{
+    position:relative;
+    text-align:center;
+    padding:0 24px;
+    animation:lockIn 1.2s ease both;
+  }
+  @keyframes lockIn{
+    from{opacity:0;transform:translateY(14px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  .eyes-only{
+    font-family:var(--sans);
+    font-size:11px;
+    letter-spacing:5px;
+    color:var(--lilac-soft);
+    font-weight:500;
+    margin-bottom:18px;
+  }
+  .lock-title{
+    font-family:var(--serif);
+    font-style:italic;
+    font-weight:500;
+    font-size:clamp(24px,5vw,34px);
+    color:var(--ink);
+    margin-bottom:38px;
+  }
+
+  .pin-row{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    margin-bottom:22px;
+  }
+  .pin-box{
+    width:52px;height:62px;
+    background:rgba(139, 198, 235, 0.04);
+    border:1px solid var(--line);
+    border-radius:10px;
+    text-align:center;
+    font-size:22px;
+    color:var(--ink);
+    font-family:var(--sans);
+    outline:none;
+    transition:border-color .3s, background .3s, transform .15s;
+    caret-color:var(--lilac);
+  }
+  .pin-box:focus{
+    border-color:var(--lilac-soft);
+    background:rgba(139, 198, 235, 0.08);
+  }
+  .pin-row.shake{animation:shake .45s ease;}
+  @keyframes shake{
+    10%,90%{transform:translateX(-1px);}
+    20%,80%{transform:translateX(2px);}
+    30%,50%,70%{transform:translateX(-6px);}
+    40%,60%{transform:translateX(6px);}
+  }
+
+  .lock-error{
+    font-size:12px;
+    letter-spacing:1px;
+    color:#e08a9c;
+    height:16px;
+    margin-bottom:20px;
+    opacity:0;
+    transition:opacity .3s;
+  }
+  .lock-error.show{opacity:1;}
+
+  .lock-hint{
+    font-size:11px;
+    color:var(--ink-dim);
+    letter-spacing:1px;
+  }
+
+  /* ================= FLOATING MUSIC BUTTON ================= */
+  #musicToggle{
+    position:fixed;
+    bottom:22px; right:22px;
+    z-index:900;
+    width:48px;height:48px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:rgba(10, 17, 26, 0.7);
+    backdrop-filter:blur(8px);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--lilac);
+    opacity:0;
+    transform:scale(.8);
+    pointer-events:none;
+    transition:opacity .6s ease, transform .6s ease, border-color .3s;
+  }
+  #musicToggle.visible{opacity:1;transform:scale(1);pointer-events:auto;}
+  #musicToggle:hover{border-color:var(--lilac-soft);}
+  #musicToggle svg{width:18px;height:18px;}
+  .note-spin{animation:noteSpin 3.5s linear infinite;}
+  @keyframes noteSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+  /* ================= NAVBAR ================= */
+  #navbar{
+    position:sticky;top:0;z-index:500;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:20px 6vw;
+    background:rgba(4, 8, 13, 0.35);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+    opacity:0;
+    transform:translateY(-12px);
+    transition:opacity .8s ease .3s, transform .8s ease .3s;
+  }
+  #navbar.visible{opacity:1;transform:translateY(0);}
+  .brand{
+    font-family:var(--serif);
+    font-style:italic;
+    font-size:18px;
+    color:var(--lilac);
+    letter-spacing:1px;
+  }
+  .nav-links{display:flex;gap:34px;}
+  .nav-links a{
+    font-size:12px;
+    letter-spacing:1.5px;
+    color:var(--ink-dim);
+    text-transform:uppercase;
+    position:relative;
+    padding-bottom:4px;
+    transition:color .3s;
+  }
+  .nav-links a::after{
+    content:"";position:absolute;left:0;bottom:0;
+    width:0;height:1px;background:var(--lilac);
+    transition:width .35s ease;
+  }
+  .nav-links a:hover{color:var(--ink);}
+  .nav-links a:hover::after{width:100%;}
+  .nav-toggle{display:none;background:none;border:none;color:var(--ink);font-size:22px;}
+
+  @media(max-width:760px){
+    .nav-links{
+      position:fixed;top:0;right:0;height:100vh;width:min(72vw,300px);
+      background:var(--deep);
+      flex-direction:column;
+      align-items:flex-start;
+      justify-content:center;
+      gap:28px;
+      padding:0 40px;
+      transform:translateX(100%);
+      transition:transform .5s ease;
+      border-left:1px solid var(--line);
+    }
+    .nav-links.open{transform:translateX(0);}
+    .nav-toggle{display:block;}
+  }
+
+  main{position:relative;z-index:1;}
+
+  section{
+    padding:120px 6vw;
+    max-width:1200px;
+    margin:0 auto;
+    position:relative;
+  }
+
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    color:var(--lilac-soft);
+    margin-bottom:16px;
+    display:inline-block;
+  }
+  .section-title{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:clamp(28px,4.4vw,46px);
+    line-height:1.15;
+    color:var(--ink);
+    margin-bottom:20px;
+  }
+  .section-title em{color:var(--lilac);font-style:italic;}
+
+  .reveal{
+    opacity:0;
+    transform:translateY(30px);
+    transition:opacity .9s ease, transform .9s ease;
+  }
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  /* ================= HERO / SURFACE ================= */
+  #surface{
+    min-height:92vh;
+    display:flex;flex-direction:column;
+    justify-content:center;
+    text-align:center;
+    padding-top:60px;
+  }
+  .hero-eyebrow{
+    font-size:12px;letter-spacing:5px;color:var(--lilac-soft);
+    text-transform:uppercase;margin-bottom:22px;
+    min-height: 18px; 
+  }
+  .hero-title{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:clamp(34px,7.5vw,74px);
+    line-height:1.08;
+    max-width:900px;
+    margin:0 auto 26px;
+    min-height: 1.1em;
+  }
+  .hero-title .italic{font-style:italic;color:var(--lilac);}
+  .hero-desc{
+    font-size:15px;
+    color:var(--ink-dim);
+    max-width:480px;
+    margin:0 auto;
+    line-height:1.9;
+    font-weight:300;
+    min-height: 85px; 
+  }
+
+  /* Animasi Kursor Mengetik */
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    background-color: var(--lilac);
+    margin-left: 2px;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 
+    50% { opacity: 0; } 
+  }
+
+  .scroll-cue{
+    margin:70px auto 0;
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+    color:var(--ink-dim);
+    font-size:11px;letter-spacing:3px;
+    opacity: 0; 
+    transition: opacity 1.5s ease;
+  }
+  .scroll-cue.visible { opacity: 1; }
+  .scroll-cue .dot{
+    width:1px;height:34px;background:linear-gradient(var(--lilac-soft),transparent);
+    animation:bounceDown 1.8s ease-in-out infinite;
+  }
+  @keyframes bounceDown{
+    0%,100%{transform:translateY(0);opacity:.4;}
+    50%{transform:translateY(10px);opacity:1;}
+  }
+
+  /* ================= KUE ULANG TAHUN LUCU ================= */
+  .cute-cake-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 80px;
+    margin-bottom: 40px;
+    animation: floatCake 3.5s ease-in-out infinite;
+  }
+  @keyframes floatCake {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+  .cute-cake {
+    position: relative;
+    width: 220px;
+    height: 180px;
+    cursor: pointer;
+  }
+  .cute-plate {
+    position: absolute;
+    bottom: -15px;
+    left: -25px;
+    width: 270px;
+    height: 50px;
+    background: rgba(139, 198, 235, 0.12);
+    border-radius: 50%;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    z-index: 1;
+  }
+  .cute-tier {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    width: 200px;
+    height: 120px;
+    background: var(--lilac); 
+    border-radius: 12px;
+    z-index: 2;
+    box-shadow: inset -15px -15px rgba(29, 53, 77, 0.15); 
+  }
+  .cute-frosting {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    width: 220px;
+    height: 50px;
+    background: #fff;
+    border-radius: 25px;
+    z-index: 3;
+  }
+  .cute-drips {
+    position: absolute;
+    top: 30px;
+    left: 20px;
+    width: 24px;
+    height: 45px;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 
+      35px -10px 0 0 #fff,
+      75px 15px 0 0 #fff,
+      115px -5px 0 0 #fff,
+      155px 10px 0 0 #fff;
+  }
+  .cute-face {
+    position: absolute;
+    bottom: 35px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 4;
+  }
+  .cute-eye {
+    width: 12px;
+    height: 12px;
+    background: #1d354d;
+    border-radius: 50%;
+    animation: cuteBlink 4s infinite;
+  }
+  @keyframes cuteBlink {
+    0%, 46%, 54%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.1); }
+  }
+  .cute-mouth {
+    width: 14px;
+    height: 8px;
+    border: 3px solid #1d354d;
+    border-top: none;
+    border-radius: 0 0 14px 14px;
+    margin-top: 4px;
+  }
+  .cute-blush {
+    position: absolute;
+    bottom: -4px;
+    width: 14px;
+    height: 7px;
+    background: rgba(255, 150, 180, 0.6);
+    border-radius: 50%;
+  }
+  .cute-blush.left { left: -16px; }
+  .cute-blush.right { right: -16px; }
+
+  .cute-candle {
+    position: absolute;
+    top: -65px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 18px;
+    height: 60px;
+    background: repeating-linear-gradient(
+      45deg,
+      #fff,
+      #fff 6px,
+      #ff96b4 6px,
+      #ff96b4 12px
+    );
+    border-radius: 4px;
+    z-index: 2;
+    box-shadow: inset -4px 0 rgba(0,0,0,0.1);
+  }
+  
+  .cute-flame {
+    position: absolute;
+    top: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 24px;
+    background: #ffdf00;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    animation: cuteFlicker 1s infinite alternate;
+  }
+  @keyframes cuteFlicker {
+    0% { transform: translateX(-50%) scale(0.9); opacity: 0.9; }
+    100% { transform: translateX(-50%) scale(1.1); opacity: 1; box-shadow: 0 0 15px #ffdf00; }
+  }
+
+  /* Efek saat lilin kue utama ditiup */
+  .cute-cake.blown .cute-flame {
+    display: none;
+  }
+  .cute-smoke {
+    position: absolute;
+    top: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 0;
+    background: rgba(255,255,255,0.7);
+    border-radius: 2px;
+    opacity: 0;
+  }
+  .cute-cake.blown .cute-smoke {
+    animation: cuteSmokeRise 1.5s ease-out forwards;
+  }
+  @keyframes cuteSmokeRise {
+    0% { height: 0; opacity: 0.8; transform: translateX(-50%) translateY(0); }
+    100% { height: 30px; opacity: 0; transform: translateX(-50%) translateY(-30px); }
+  }
+
+  .cute-sparkles {
+    position: absolute;
+    top: -80px;
+    left: 50%;
+    width: 100px;
+    height: 100px;
+    transform: translateX(-50%);
+    z-index: 5;
+    pointer-events: none;
+  }
+  .sparkle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #fff;
+    border-radius: 50%;
+    animation: popSparkle 2s infinite ease-in-out;
+    opacity: 0;
+  }
+  .sparkle:nth-child(1) { top: 20px; left: 10px; animation-delay: 0s; }
+  .sparkle:nth-child(2) { top: 10px; right: 10px; animation-delay: 0.7s; }
+  .sparkle:nth-child(3) { top: 50px; left: -10px; animation-delay: 1.4s; }
+  .sparkle:nth-child(4) { top: 40px; right: -15px; animation-delay: 0.4s; }
+  @keyframes popSparkle {
+    0%, 100% { transform: scale(0); opacity: 0; }
+    50% { transform: scale(1); opacity: 1; box-shadow: 0 0 10px #fff; }
+  }
+
+  /* ================= GALLERY DENGAN RATIO CUSTOM ================= */
+  .gallery-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:20px;
+    margin-top:50px;
+  }
+  .gallery-item{
+    border-radius:14px;
+    background:linear-gradient(155deg, rgba(139, 198, 235, 0.06), rgba(16, 29, 42, 0.5));
+    border:1px solid var(--line);
+    position:relative;
+    overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .5s ease, border-color .5s ease;
+  }
+  .gallery-item:hover{transform:translateY(-6px);border-color:var(--lilac-soft);}
+  .gallery-item::before{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(45deg, transparent, transparent 22px, rgba(139, 198, 235, 0.03) 22px, rgba(139, 198, 235, 0.03) 23px);
+  }
+  
+  /* Ukuran khusus (Ratio 9:16 dan 4:3) */
+  .ratio-9-16 {
+    aspect-ratio: 9 / 16;
+  }
+  .ratio-4-3 {
+    aspect-ratio: 4 / 3;
+    grid-column: span 2; /* Full width di layar kecil (mobile) */
+  }
+  
+  .gallery-photo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1; 
+    opacity: 0.85; 
+    transition: opacity 0.4s;
+  }
+  .gallery-item:hover .gallery-photo {
+    opacity: 1;
+  }
+
+  @media(min-width:700px){
+    /* Grid 4 kolom untuk desktop agar rapi */
+    .gallery-grid { grid-template-columns: repeat(4, 1fr); }
+    
+    /* Foto landscape ditaruh di tengah kolom */
+    .ratio-4-3 {
+      grid-column: 2 / 4; 
+    }
+  }
+
+  /* ================= THE LETTER ================= */
+  #letter{text-align:center;}
+  .bottle-wrap{
+    margin:50px auto 0;
+    display:flex;flex-direction:column;align-items:center;
+    cursor:pointer;
+    transition:opacity .6s ease, transform .6s ease;
+  }
+  .bottle-wrap.hidden{opacity:0;transform:scale(.85);pointer-events:none;position:absolute;left:50%;translate:-50% 0;}
+  .bottle-svg{
+    width:70px;height:auto;
+    animation:floatBottle 4s ease-in-out infinite;
+    filter:drop-shadow(0 0 18px rgba(139, 198, 235, 0.25));
+  }
+  @keyframes floatBottle{
+    0%,100%{transform:translateY(0) rotate(-2deg);}
+    50%{transform:translateY(-14px) rotate(2deg);}
+  }
+  .bottle-caption{
+    margin-top:22px;
+    font-size:11px;letter-spacing:3px;
+    color:var(--ink-dim);text-transform:uppercase;
+  }
+  .bottle-tap{
+    margin-top:6px;
+    font-size:10px;color:var(--lilac-soft);letter-spacing:1px;
+  }
+
+  .letter-content{
+    max-width:620px;margin:40px auto 0;
+    text-align:left;
+    background:rgba(139, 198, 235, 0.03);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:44px clamp(24px,5vw,56px);
+    opacity:0;
+    transform:translateY(24px);
+    transition:opacity 1s ease, transform 1s ease;
+    display:none;
+  }
+  .letter-content.open{
+    display:block;
+  }
+  .letter-content.show{
+    opacity:1;transform:translateY(0);
+  }
+  .letter-salutation{
+    font-family:var(--serif);font-style:italic;
+    font-size:20px;color:var(--lilac);margin-bottom:22px;
+  }
+  .letter-body p{
+    font-weight:300;color:var(--ink-dim);
+    line-height:2;font-size:14.5px;margin-bottom:18px;
+  }
+  .letter-sign{
+    font-family:var(--serif);font-style:italic;
+    color:var(--ink);font-size:17px;margin-top:20px;
+  }
+
+  /* ================= WISHES ================= */
+  .wish-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:22px;
+    margin-top:50px;
+  }
+  .wish-card{
+    background:rgba(139, 198, 235, 0.03);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:34px 26px;
+    transition:transform .4s ease, border-color .4s ease;
+  }
+  .wish-card:hover{transform:translateY(-6px);border-color:var(--lilac-soft);}
+  .wish-icon{
+    width:26px;height:26px;color:var(--lilac);margin-bottom:18px;
+  }
+  .wish-card h3{
+    font-family:var(--serif);font-weight:500;
+    font-size:18px;margin-bottom:10px;color:var(--ink);
+  }
+  .wish-card p{
+    font-size:13.5px;color:var(--ink-dim);font-weight:300;line-height:1.8;
+  }
+
+  .extra-note{
+    margin-top:36px;
+    border:1px dashed var(--lilac-soft);
+    background:rgba(139, 198, 235, 0.035);
+    border-radius:18px;
+    padding:clamp(28px,5vw,50px);
+    position:relative;
+  }
+  .extra-note .eyebrow{margin-bottom:14px;}
+  .extra-note-title{
+    font-family:var(--serif);font-style:italic;
+    font-size:clamp(20px,3vw,26px);color:var(--lilac);
+    margin-bottom:18px;
+  }
+  .extra-note p{
+    font-size:14.5px;color:var(--ink-dim);
+    font-weight:300;line-height:2;margin-bottom:16px;
+    max-width:680px;
+    min-height: 1.5em; 
+  }
+  .extra-note p:last-of-type{margin-bottom:0;}
+
+  /* ================= FINAL / CANDLES ================= */
+  #final{
+    text-align:center;
+    padding-bottom:160px;
+  }
+  .final-title{
+    font-family:var(--serif);
+    font-weight:600;font-style:italic;
+    font-size:clamp(30px,6vw,58px);
+    color:var(--ink);margin-bottom:14px;
+  }
+  .final-sub{
+    font-size:13px;letter-spacing:3px;text-transform:uppercase;
+    color:var(--lilac-soft);margin-bottom:60px;
+  }
+
+  .cake-row{
+    display:flex;justify-content:center;
+    gap:44px;margin-bottom:36px;
+  }
+  .candle{
+    display:flex;flex-direction:column;align-items:center;
+    cursor:pointer;
+    user-select:none;
+  }
+  .flame{
+    width:12px;height:20px;
+    border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    background:radial-gradient(circle at 50% 70%, #fff2c9, var(--gold) 55%, #d98a3d 100%);
+    box-shadow:0 0 16px 4px rgba(233,197,131,0.45);
+    margin-bottom:2px;
+    animation:flicker 1.6s ease-in-out infinite;
+    transform-origin:bottom center;
+  }
+  .candle:nth-child(2) .flame{animation-delay:.3s;}
+  .candle:nth-child(3) .flame{animation-delay:.6s;}
+  @keyframes flicker{
+    0%,100%{transform:scale(1) rotate(0deg);opacity:1;}
+    25%{transform:scale(0.94,1.05) rotate(-3deg);opacity:.9;}
+    50%{transform:scale(1.06,0.96) rotate(2deg);opacity:1;}
+    75%{transform:scale(0.97,1.02) rotate(-2deg);opacity:.92;}
+  }
+  .wick{width:2px;height:8px;background:#4a3320;margin-bottom:-2px;}
+  .wax{
+    width:26px;height:78px;
+    border-radius:5px;
+    background:linear-gradient(180deg, #b4dbea, #5a93a8);
+    position:relative;
+    box-shadow:inset -4px 0 8px rgba(0,0,0,0.25), inset 4px 0 8px rgba(255,255,255,0.08);
+    transition:background 1.2s ease, filter 1.2s ease;
+  }
+  .wax::before, .wax::after{
+    content:"";position:absolute;left:0;right:0;height:6px;
+    background:rgba(255,255,255,0.06);
+  }
+  .wax::before{top:18px;}
+  .wax::after{top:42px;}
+  .candle-plate{
+    width:46px;height:8px;
+    background:linear-gradient(180deg, var(--violet), var(--plum));
+    border-radius:50%;
+    margin-top:4px;
+    box-shadow:0 6px 14px rgba(0,0,0,0.4);
+  }
+
+  .candle.blown .flame{display:none;}
+  .candle.blown .wax{filter:brightness(.45) saturate(.7);}
+  .smoke{
+    width:3px;height:0;
+    background:rgba(200,200,210,0.5);
+    border-radius:2px;
+    opacity:0;
+  }
+  .candle.blown .smoke{
+    animation:smokeRise 1.4s ease-out forwards;
+  }
+  @keyframes smokeRise{
+    0%{height:0;opacity:.6;transform:translateY(0) translateX(0);}
+    100%{height:26px;opacity:0;transform:translateY(-26px) translateX(6px);}
+  }
+
+  .wish-granted{
+    font-family:var(--serif);font-style:italic;
+    font-size:20px;color:var(--lilac);
+    height:30px;
+    opacity:0;
+    transition:opacity 1s ease;
+    margin-bottom:40px;
+  }
+  .wish-granted.show{opacity:1;}
+
+  .reply-btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:16px 36px;
+    border-radius:999px;
+    border:1px solid var(--lilac-soft);
+    color:var(--ink);
+    font-size:13px;letter-spacing:1.5px;text-transform:uppercase;
+    background:rgba(139, 198, 235, 0.06);
+    transition:background .4s ease, transform .3s ease, box-shadow .4s ease;
+  }
+  .reply-btn:hover{
+    background:var(--violet);
+    transform:translateY(-3px);
+    box-shadow:0 10px 30px rgba(29, 53, 77, 0.5);
+  }
+  .reply-btn svg{width:15px;height:15px;}
+
+  footer{
+    text-align:center;
+    padding:40px 6vw 60px;
+    font-size:11px;letter-spacing:2px;
+    color:var(--ink-dim);
+    opacity:.6;
+  }
+
+  @media(prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  @media(max-width:600px){
+    section{padding:90px 6vw;}
+    .cake-row{gap:24px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="glow-bg"></div>
+
+<div id="lockscreen">
+  <div class="lock-panel">
+    <div class="eyes-only">FOR YOUR EYES ONLY</div>
+    <h1 class="lock-title">Enter Your Secret Code</h1>
+    <div class="pin-row" id="pinRow">
+      <input class="pin-box" type="password" inputmode="numeric" maxlength="1" autocomplete="off" data-index="0">
+      <input class="pin-box" type="password" inputmode="numeric" maxlength="1" autocomplete="off" data-index="1">
+      <input class="pin-box" type="password" inputmode="numeric" maxlength="1" autocomplete="off" data-index="2">
+      <input class="pin-box" type="password" inputmode="numeric" maxlength="1" autocomplete="off" data-index="3">
+    </div>
+    <div class="lock-error" id="lockError">Pin nya tanggal sama bulan lahir kamu</div>
+    <div class="lock-hint">a whisper, a date, a memory only you would know.</div>
+  </div>
+</div>
+
+<audio id="bgm" src="foto/music.mp3" loop preload="auto" style="display:none;"></audio>
+<button id="musicToggle" aria-label="Play or pause music">
+  <svg id="musicIconPlay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="6,4 20,12 6,20" fill="currentColor" stroke="none"/></svg>
+  <svg id="musicIconPause" class="note-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="display:none;"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/></svg>
+</button>
+
+<nav id="navbar">
+  <div class="brand">rizkyy&nbsp;&amp;&nbsp;</div>
+  <button class="nav-toggle" id="navToggle" aria-label="Menu">&#9776;</button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#surface" class="nav-link">Surface</a></li>
+    <li><a href="#memories" class="nav-link">cake</a></li>
+    <li><a href="#gallery" class="nav-link">Gallery</a></li>
+    <li><a href="#letter" class="nav-link">Messages</a></li>
+    <li><a href="#wishes" class="nav-link">Messages</a></li>
+  </ul>
+</nav>
+
+<main id="mainContent" hidden>
+
+  <!-- Elemen ini dikosongkan. Teks akan diketik via JavaScript saat layar terbuka -->
+  <section id="surface">
+    <div class="hero-eyebrow" id="type-1"></div>
+    <h1 class="hero-title" id="type-2"></h1>
+    <p class="hero-desc" id="type-3"></p>
+    <div class="scroll-cue" id="scroll-cue">
+      <span>SCROLL TO DIVE IN</span>
+      <span class="dot"></span>
+    </div>
+  </section>
+
+  <section id="memories">
+    <span class="eyebrow reveal"></span>
+
+    <!-- BAGIAN KUE ULANG TAHUN LUCU -->
+    <div class="cute-cake-wrap reveal" title="Klik kue ini!">
+      <div class="cute-cake" id="cuteCake">
+        <div class="cute-plate"></div>
+        <div class="cute-tier">
+          <div class="cute-face">
+            <div class="cute-blush left"></div>
+            <div class="cute-eye"></div>
+            <div class="cute-mouth"></div>
+            <div class="cute-eye"></div>
+            <div class="cute-blush right"></div>
+          </div>
+        </div>
+        <div class="cute-frosting">
+          <div class="cute-drips"></div>
+        </div>
+        <div class="cute-candle">
+          <div class="cute-flame"></div>
+          <div class="cute-smoke"></div>
+        </div>
+        <div class="cute-sparkles">
+          <div class="sparkle"></div>
+          <div class="sparkle"></div>
+          <div class="sparkle"></div>
+          <div class="sparkle"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <span class="eyebrow reveal"></span>
+    <h2 class="section-title reveal">Gallery<em></em></h2>
+
+    <!-- Foto 1 - 8 Rasio 9:16, Foto 9 Rasio 4:3 -->
+    <div class="gallery-grid reveal">
+      
+      <div class="gallery-item ratio-9-16">
+        <img src="foto/foto1.jpg" alt="Foto 1" class="gallery-photo">
+      </div>
+
+      <div class="gallery-item ratio-9-16">
+        <img src="foto/foto2.jpg" alt="Foto 2" class="gallery-photo">
+      </div>
+
+      <div class="gallery-item ratio-9-16">
+        <img src="foto/foto3.jpg" alt="Foto 3" class="gallery-photo">
+      </div>
+
+      <div class="gallery-item ratio-9-16">
+        <img src="foto/foto4.jpg" alt="Foto 4" class="gallery-photo">
+      </div>
+
+      <div class="gallery-item ratio-9-16">
+        <img src="foto/foto5.jpg" alt="Foto 5" class="gallery-photo">
+      </div>
+
+      <div class="gallery-item ratio-9-16">
+        <img src="foto/foto6.jpg" alt="Foto 6" class="gallery-photo">
+      </div>
+
+      <div class="gallery-item ratio-9-16">
+        <img src="foto/foto7.jpg" alt="Foto 7" class="gallery-photo">
+      </div>
+
+      <div class="gallery-item ratio-9-16">
+        <img src="foto/foto8.jpg" alt="Foto 8" class="gallery-photo">
+      </div>
+
+      <!-- Foto ke-9 ini menggunakan ratio 4:3 (landscape/lebar) -->
+      <div class="gallery-item ratio-4-3">
+        <img src="foto/foto9.jpg" alt="Foto 9" class="gallery-photo">
+      </div>
+
+    </div>
+  </section>
+
+  <section id="letter">
+    <span class="eyebrow reveal">A Message in a Bottle</span>
+    <h2 class="section-title reveal">click the bottle <em></em></h2>
+
+    <div class="bottle-wrap" id="bottleWrap">
+      <svg class="bottle-svg" viewBox="0 0 60 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="24" y="4" width="12" height="16" rx="2" fill="#6facc4" opacity="0.7"/>
+        <path d="M22 18 H38 L40 34 C46 40 48 50 48 62 V118 C48 128 40 134 30 134 C20 134 12 128 12 118 V62 C12 50 14 40 20 34 Z" fill="rgba(139,198,235,0.10)" stroke="#8bc6eb" stroke-width="1.3"/>
+        <path d="M18 70 C24 76 36 76 42 70 V116 C42 124 36 128 30 128 C24 128 18 124 18 116 Z" fill="rgba(139,198,235,0.16)"/>
+        <rect x="24" y="86" width="14" height="4" rx="1" fill="#e9c583" opacity="0.7" transform="rotate(-8 30 88)"/>
+      </svg>
+      <div class="bottle-caption">click the bottle</div>
+      <div class="bottle-tap">tap the bottle</div>
+    </div>
+
+    <div class="letter-content" id="letterContent">
+      <div class="letter-salutation">My dearest,</div>
+      <div class="letter-body">
+        <p>Selamat ulang tahun yaa buat cowok paling ganteng sedunia (fix no debat, yang gak setuju berarti iri 😌).</p>
+        <p>26 looks sooo good on you. Semoga di umur yang baru ini hidup kamu makin penuh hal-hal baik. Rezekinya makin deras, badainya makin dikit, sehat terus, bahagia terus, dan semoga semua mimpi yang lagi kamu kejar pelan-pelan jadi kenyataan.</p>
+        <p>Makasih ya udah hadir di hidup aku. Makasih udah selalu sabar ngadepin aku yang kadang random, kadang nyebelin, kadang overthinking, tapi tetep kamu sayangin. 🥹
+</p>
+        <p>I'm so proud of you. Proud of every little progress you make, proud of how hard you try, and proud to call you my boyfriend.
+</p>
+      </div>
+      <div class="letter-sign"></div>
+    </div>
+  </section>
+
+  <section id="wishes">
+    <span class="eyebrow reveal">Messages</span>
+    <h2 class="section-title reveal">Wishes for the <em>year ahead</em></h2>
+
+    <div class="wish-grid reveal">
+      <div class="wish-card">
+        <svg class="wish-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 3 5 6.5 5c2 0 3.5 1.5 4.5 3 1-1.5 2.5-3 4.5-3 3.5 0 6 3.5 4 7.5C19 16.65 12 21 12 21z"/></svg>
+        <h3>Semoga kita tetap sama-sama terus.
+</h3>
+        <p>Masih bisa ngerayain ulang tahun kamu setiap tahun, saling nemenin di semua proses, sampai nanti rambut kita sama-sama berubah putih.</p>
+      </div>
+      <div class="wish-card">
+        <svg class="wish-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="4"/></svg>
+        <h3>doa dan mimpi kamu</h3>
+        <p>Rezekinya makin lancar, sehat terus, bahagianya gak ada habisnya, dan kalau ada badai semoga cuma numpang lewat.</p>
+      </div>
+      <div class="wish-card">
+        <svg class="wish-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <h3>kamu bakal selalu jadi rumah buat hati aku.</h3>
+        <p>Tetap jadi cowok baik, penyabar, tempat pulang paling nyaman, dan alasan kenapa aku selalu bersyukur kamu ada di hidup aku.</p>
+      </div>
+    </div>
+
+    <!-- PESAN TAMBAHAN DENGAN ANIMASI MENGETIK -->
+    <div class="extra-note reveal" id="extraNoteSection">
+      <span class="eyebrow">Pesan Tambahan</span>
+      <div class="extra-note-title">just one more thing, before you go</div>
+      <!-- Teks dikosongkan untuk diisi script pengetikan -->
+      <p id="extra-p-1"></p>
+      <p id="extra-p-2"></p>
+      <p id="extra-p-3"></p>
+    </div>
+  </section>
+
+  <section id="final">
+    <h2 class="final-title">Happy Birthday, Sayangkuu.</h2>
+    <div class="final-sub">Make a wish</div>
+
+    <div class="cake-row" id="cakeRow">
+      <div class="candle" data-candle>
+        <div class="flame"></div>
+        <div class="smoke"></div>
+        <div class="wick"></div>
+        <div class="wax"></div>
+        <div class="candle-plate"></div>
+      </div>
+      <div class="candle" data-candle>
+        <div class="flame"></div>
+        <div class="smoke"></div>
+        <div class="wick"></div>
+        <div class="wax"></div>
+        <div class="candle-plate"></div>
+      </div>
+      <div class="candle" data-candle>
+        <div class="flame"></div>
+        <div class="smoke"></div>
+        <div class="wick"></div>
+        <div class="wax"></div>
+        <div class="candle-plate"></div>
+      </div>
+    </div>
+
+    <div class="wish-granted" id="wishGranted">Wish granted.</div>
+
+    <!-- ⬇️⬇️⬇️ GANTI NOMOR WA DI SINI ⬇️⬇️⬇️ -->
+    <!-- Contoh penulisan nomor WA: 6281234567890 (Tanpa tanda + dan gunakan kode negara 62) -->
+    <!-- %20 digunakan untuk membuat spasi pada isi pesan otomatisnya -->
+    <a class="reply-btn" href="https://wa.me/6287895927661" target="_blank" rel="noopener">
+      Send a reply
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.37 2 11.76c0 2.05.62 3.95 1.68 5.53L2 22l4.86-1.61A9.9 9.9 0 0 0 12 21.5c5.52 0 10-4.37 10-9.74S17.52 2 12 2z" opacity="0"/><path d="M17.47 14.38c-.29-.15-1.71-.85-1.98-.95-.27-.1-.46-.15-.66.15-.2.29-.76.94-.93 1.14-.17.2-.34.22-.63.07-.29-.15-1.22-.45-2.32-1.44-.86-.77-1.44-1.71-1.61-2-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.5.15-.17.2-.29.29-.49.1-.2.05-.37-.02-.52-.07-.15-.66-1.59-.9-2.18-.24-.57-.48-.49-.66-.5-.17-.01-.37-.01-.56-.01-.2 0-.52.07-.79.37-.27.29-1.04 1.02-1.04 2.48s1.06 2.87 1.21 3.07c.15.2 2.09 3.19 5.06 4.48.71.31 1.26.49 1.69.63.71.23 1.35.19 1.86.12.57-.09 1.71-.7 1.95-1.37.24-.68.24-1.26.17-1.38-.07-.12-.27-.2-.56-.35z"/><path d="M12 2C6.48 2 2 6.37 2 11.76c0 2.05.62 3.95 1.68 5.53L2 22l4.86-1.61A9.9 9.9 0 0 0 12 21.5c5.52 0 10-4.37 10-9.74S17.52 2 12 2zm0 17.75c-1.62 0-3.13-.46-4.4-1.26l-.32-.19-3.24 1.07 1.08-3.16-.21-.32a8.06 8.06 0 0 1-1.29-4.33C3.62 7.4 7.36 3.75 12 3.75s8.38 3.65 8.38 8.01S16.64 19.75 12 19.75z"/></svg>
+    </a>
+    <!-- ⬆️⬆️⬆️ GANTI NOMOR WA DI SINI ⬆️⬆️⬆️ -->
+  </section>
+
+  <footer>I love you, always. See you in every birthday after this.</footer>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- CONFIG ---------- */
+  var SECRET_CODE = "1807"; // ganti sesuai kode rahasia kalian
+
+  /* ---------- TYPEWRITER ANIMATION ---------- */
+  function typeHTML(id, content, speed, callback) {
+    var el = document.getElementById(id);
+    var i = 0;
+    var text = '';
+    function type() {
+      if (i < content.length) {
+        var char = content.charAt(i);
+        if (char === '<') {
+          var tag = '';
+          while (content.charAt(i) !== '>' && i < content.length) {
+            tag += content.charAt(i);
+            i++;
+          }
+          tag += '>';
+          text += tag;
+        } else {
+          text += char;
+        }
+        el.innerHTML = text + '<span class="cursor"></span>';
+        i++;
+        setTimeout(type, speed);
+      } else {
+        el.innerHTML = text; 
+        if (callback) setTimeout(callback, 250); 
+      }
+    }
+    type();
+  }
+
+  function startTypingSequence() {
+    var eyebrow = "Happy 26th birthday to my favorite human";
+    var title = "Happy Birthday, <span class='italic'> sayangku rizky </span>";
+    var desc = "Somewhere between all the ordinary days, you became the one I keep coming back to. This little corner of the internet is just for you — quiet, honest, and made with more thought than it probably deserved.";
+
+    typeHTML('type-1', eyebrow, 50, function() {
+      typeHTML('type-2', title, 60, function() {
+        typeHTML('type-3', desc, 30, function() {
+          document.getElementById('scroll-cue').classList.add('visible');
+        });
+      });
+    });
+  }
+
+  /* ---------- TYPEWRITER ANIMATION FOR EXTRA NOTE ---------- */
+  function startExtraTypingSequence() {
+    var p1 = "Semoga tahun ini lebih banyak ketawa daripada nangis, lebih banyak 'akhirnya berhasil' daripada 'gapapa coba lagi', dan semoga semesta selalu baik sama kamu.";
+    var p2 = "Please stay healthy, stay kind, and stay being my safe place. Aku harap kita masih bisa ngerayain ulang tahun kamu berkali-kali lagi, sampai nanti kita sama-sama ubanan. 🤍";
+    var p3 = "Once again, happy level 26, my love. Thanks for existing, thanks for choosing me, and thanks for making life feel a little softer.";
+    
+    typeHTML('extra-p-1', p1, 20, function() {
+      typeHTML('extra-p-2', p2, 20, function() {
+        typeHTML('extra-p-3', p3, 20);
+      });
+    });
+  }
+
+  /* ---------- LOCK SCREEN ---------- */
+  var lockscreen = document.getElementById('lockscreen');
+  var pinRow = document.getElementById('pinRow');
+  var pinBoxes = Array.prototype.slice.call(pinRow.querySelectorAll('.pin-box'));
+  var lockError = document.getElementById('lockError');
+  var navbar = document.getElementById('navbar');
+  var musicToggle = document.getElementById('musicToggle');
+  var bgm = document.getElementById('bgm');
+
+  pinBoxes.forEach(function(box, i){
+    box.addEventListener('input', function(){
+      box.value = box.value.replace(/[^0-9]/g, '').slice(0,1);
+      if(box.value && i < pinBoxes.length - 1){
+        pinBoxes[i+1].focus();
+      }
+      if(pinBoxes.every(function(b){ return b.value.length === 1; })){
+        checkCode();
+      }
+    });
+    box.addEventListener('keydown', function(e){
+      if(e.key === 'Backspace' && !box.value && i > 0){
+        pinBoxes[i-1].focus();
+      }
+      if(e.key === 'Enter'){
+        checkCode();
+      }
+    });
+  });
+
+  function checkCode(){
+    var entered = pinBoxes.map(function(b){ return b.value; }).join('');
+    if(entered.length < 4) return;
+    if(entered === SECRET_CODE){
+      unlock();
+    } else {
+      showError();
+    }
+  }
+
+  function showError(){
+    lockError.classList.add('show');
+    pinRow.classList.add('shake');
+    setTimeout(function(){
+      pinRow.classList.remove('shake');
+    }, 450);
+    setTimeout(function(){
+      pinBoxes.forEach(function(b){ b.value = ''; });
+      pinBoxes[0].focus();
+    }, 200);
+  }
+
+  function unlock(){
+    lockError.classList.remove('show');
+    lockscreen.classList.add('fade-out');
+    document.getElementById('mainContent').hidden = false;
+
+    playMusic();
+
+    setTimeout(function(){
+      navbar.classList.add('visible');
+      musicToggle.classList.add('visible');
+      initReveals();
+      startTypingSequence();
+    }, 600); 
+
+    setTimeout(function(){
+      lockscreen.style.display = 'none';
+    }, 1500);
+  }
+
+  /* ---------- MUSIC ---------- */
+  var isPlaying = false;
+  var iconPlay = document.getElementById('musicIconPlay');
+  var iconPause = document.getElementById('musicIconPause');
+
+  function playMusic(){
+    var p = bgm.play();
+    if(p !== undefined){
+      p.then(function(){
+        isPlaying = true;
+        updateMusicIcon();
+      }).catch(function(){
+        isPlaying = false;
+        updateMusicIcon();
+      });
+    }
+  }
+
+  function updateMusicIcon(){
+    iconPlay.style.display = isPlaying ? 'none' : 'block';
+    iconPause.style.display = isPlaying ? 'block' : 'none';
+  }
+
+  musicToggle.addEventListener('click', function(){
+    if(isPlaying){
+      bgm.pause();
+      isPlaying = false;
+      updateMusicIcon();
+    } else {
+      playMusic();
+    }
+  });
+
+  /* ---------- NAV MOBILE TOGGLE ---------- */
+  var navToggle = document.getElementById('navToggle');
+  var navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', function(){
+    navLinks.classList.toggle('open');
+  });
+  navLinks.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){
+      navLinks.classList.remove('open');
+    });
+  });
+
+  /* ---------- SCROLL REVEAL & EXTRA TYPING TRIGGER ---------- */
+  var extraTyped = false;
+
+  function initReveals(){
+    var revealEls = document.querySelectorAll('.reveal');
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('in');
+
+          if(entry.target.id === 'extraNoteSection' && !extraTyped) {
+            extraTyped = true;
+            setTimeout(startExtraTypingSequence, 400);
+          }
+
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    
+    revealEls.forEach(function(el){ observer.observe(el); });
+  }
+
+  /* ---------- INTERACTIVE CUTE CAKE ---------- */
+  var cuteCake = document.getElementById('cuteCake');
+  if(cuteCake){
+    cuteCake.addEventListener('click', function(){
+      if(!cuteCake.classList.contains('blown')){
+        cuteCake.classList.add('blown');
+      }
+    });
+  }
+
+  /* ---------- LETTER / BOTTLE ---------- */
+  var bottleWrap = document.getElementById('bottleWrap');
+  var letterContent = document.getElementById('letterContent');
+
+  bottleWrap.addEventListener('click', function(){
+    bottleWrap.classList.add('hidden');
+    letterContent.classList.add('open');
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        letterContent.classList.add('show');
+      }, 30);
+    });
+  });
+
+  /* ---------- CANDLES (BOTTOM) ---------- */
+  var candles = document.querySelectorAll('[data-candle]');
+  var wishGranted = document.getElementById('wishGranted');
+  var blownCount = 0;
+
+  candles.forEach(function(candle){
+    candle.addEventListener('click', function(){
+      if(candle.classList.contains('blown')) return;
+      candle.classList.add('blown');
+      blownCount++;
+      if(blownCount === candles.length){
+        setTimeout(function(){
+          wishGranted.classList.add('show');
+        }, 500);
+      }
+    });
+  });
+
+})();
+</script>
+
+</body>
+</html>
